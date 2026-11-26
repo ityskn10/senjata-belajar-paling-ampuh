@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brainscape ID - Aplikasi Kartu Belajar & Spaced Repetition Berbasis AI</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="https://i.pinimg.com/736x/34/d8/b0/34d8b0f8cbd03d6b344e539c42246bc9.jpg">
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5.3 CSS (Utilities & Components) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Tailwind CSS CDN with Prefix / Config to prevent Bootstrap conflicts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: {
+                preflight: false, // Prevents Tailwind reset from breaking Bootstrap modals/accordions
+            },
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0F172A',
+                            slate: '#1E293B',
+                            cyan: '#0EA5E9',
+                            cyanDark: '#0284C7',
+                            orange: '#F97316',
+                            orangeHover: '#EA580C',
+                            surface: '#F8FAFC'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Enterprise Styling & Conflict-Free Utilities */
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1E293B;
+            background-color: #FFFFFF;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        a {
+            text-decoration: none;
+        }
+        /* Interactive 3D Flashcard Flip */
+        .flashcard-perspective {
+            perspective: 1000px;
+        }
+        .flashcard-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .flashcard-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+        /* Custom Accordion Styling */
+        .accordion-button:not(.collapsed) {
+            background-color: #F0F9FF;
+            color: #0284C7;
+            box-shadow: none;
+        }
+        .accordion-button:focus {
+            box-shadow: 0 0 0 0.25rem rgba(14, 165, 233, 0.15);
+        }
+        /* Subtle Glassmorphism */
+        .nav-glass {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-100 selection:text-sky-900">
+
+    <!-- =====================================================================
+         1. NAVIGATION HEADER (Responsive + Mobile Hamburger Menu)
+    ====================================================================== -->
+    <header class="sticky top-0 z-50 nav-glass border-b border-slate-200/80 transition-all duration-300">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Brand Logo -->
+                <a href="#beranda" class="flex items-center gap-3 group">
+                    <img 
+                        src="https://i.pinimg.com/736x/34/d8/b0/34d8b0f8cbd03d6b344e539c42246bc9.jpg" 
+                        alt="Logo Brainscape Indonesia" 
+                        class="w-11 h-11 rounded-xl object-cover shadow-sm border border-slate-200 group-hover:scale-105 transition-transform duration-200"
+                    >
+                    <div class="flex flex-col">
+                        <span class="font-heading font-extrabold text-xl tracking-tight text-slate-900 leading-none">
+                            Brainscape<span class="text-sky-500">.id</span>
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-500 tracking-wide mt-0.5">
+                            Platform Belajar Cerdas
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-8">
+                    <a href="#cara-kerja" class="text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors">Metode Belajar</a>
+                    <a href="#perpustakaan" class="text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors">Katalog Kartu</a>
+                    <a href="#generator-ai" class="text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors">Generator AI</a>
+                    <a href="#ulasan" class="text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors">Testimoni</a>
+                    <a href="#faq" class="text-sm font-semibold text-slate-600 hover:text-sky-600 transition-colors">Tanya Jawab</a>
+                </nav>
+
+                <!-- Desktop Action Buttons -->
+                <div class="hidden lg:flex items-center gap-3">
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthMode('login')" class="px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-sky-600 transition-colors rounded-lg">
+                        Masuk
+                    </button>
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthMode('register')" class="px-5 py-2.5 text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 rounded-xl shadow-sm shadow-orange-500/20 transition-all active:scale-95">
+                        Mulai Gratis
+                    </button>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button id="mobileMenuBtn" type="button" aria-label="Buka Menu Navigasi" aria-expanded="false" class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors">
+                    <i id="mobileMenuIcon" class="bi bi-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div id="mobileMenuDrawer" class="hidden lg:hidden bg-white border-t border-slate-100 shadow-xl">
+            <div class="container mx-auto px-4 py-5 space-y-3">
+                <a href="#cara-kerja" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-base font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-600">Metode Belajar</a>
+                <a href="#perpustakaan" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-base font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-600">Katalog Kartu</a>
+                <a href="#generator-ai" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-base font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-600">Generator AI</a>
+                <a href="#ulasan" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-base font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-600">Testimoni</a>
+                <a href="#faq" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-base font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-600">Tanya Jawab</a>
+                <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-3">
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthMode('login')" class="w-full py-2.5 text-center text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl">
+                        Masuk
+                    </button>
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthMode('register')" class="w-full py-2.5 text-center text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 rounded-xl">
+                        Daftar Gratis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. HERO SECTION + INTERACTIVE SPACED REPETITION DEMO
+    ====================================================================== -->
+    <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-sky-50/40 pt-12 pb-20 lg:pt-20 lg:pb-28">
+        <!-- Decorative Background Blur -->
+        <div class="absolute top-0 right-0 -translate-y-12 translate-x-1/4 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 translate-y-12 -translate-x-1/4 w-96 h-96 bg-orange-200/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- Left Column: Copy & Primary CTAs -->
+                <div class="lg:col-span-6 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-100/80 border border-sky-200 text-sky-800 text-xs font-bold uppercase tracking-wider mb-6">
+                        <i class="bi bi-stars text-sky-600"></i>
+                        Teknologi Pengulangan Berjarak AI
+                    </div>
+                    
+                    <h1 class="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[54px] text-slate-900 tracking-tight leading-[1.12] mb-6">
+                        Senjata belajar <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-cyan-500">paling ampuh</span> untuk ingatan jangka panjang.
+                    </h1>
+                    
+                    <p class="text-lg text-slate-600 leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0">
+                        Gunakan kecerdasan buatan untuk membuat atau menemukan jutaan kartu belajar (flashcard) dari materi apa pun. Kuasai materi ujian, bahasa asing, dan sertifikasi 2x lebih cepat.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 mb-10">
+                        <a href="#perpustakaan" class="w-full sm:w-auto px-7 py-4 text-base font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-2xl shadow-lg shadow-sky-600/25 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5">
+                            <i class="bi bi-search"></i>
+                            Temukan Kartu Belajar
+                        </a>
+                        <a href="#generator-ai" class="w-full sm:w-auto px-7 py-4 text-base font-bold text-slate-800 bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-300 rounded-2xl flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5">
+                            <i class="bi bi-magic text-orange-500"></i>
+                            Buat Kartu dengan AI
+                        </a>
+                    </div>
+
+                    <!-- Trust Metrics -->
+                    <div class="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200/80 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="font-heading font-extrabold text-2xl text-slate-900">10 Jt+</div>
+                            <div class="text-xs font-medium text-slate-500">Pelajar Aktif</div>
+                        </div>
+                        <div>
+                            <div class="font-heading font-extrabold text-2xl text-slate-900">1 Miliar+</div>
+                            <div class="text-xs font-medium text-slate-500">Kartu Tersedia</div>
+                        </div>
+                        <div>
+                            <div class="font-heading font-extrabold text-2xl text-slate-900">4.9 / 5</div>
+                            <div class="text-xs font-medium text-slate-500">Rating Pengguna</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Live Flashcard Simulator -->
+                <div class="lg:col-span-6">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl shadow-slate-900/10 border border-slate-200/80 max-w-xl mx-auto">
+                        <!-- Simulator Top Bar -->
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                                <span class="ml-2 text-xs font-bold text-slate-500 uppercase tracking-wider">Simulasi Belajar Interaktif</span>
+                            </div>
+                            <span id="demoCardCounter" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                                Kartu 1 dari 3
+                            </span>
+                        </div>
+
+                        <!-- Mastery Progress Bar -->
+                        <div class="mb-6">
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-600">Tingkat Penguasaan Materi</span>
+                                <span id="demoMasteryText" class="text-sky-600 font-bold">20%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div id="demoMasteryBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 20%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 3D Flip Card Container -->
+                        <div class="flashcard-perspective mb-6">
+                            <div id="demoFlashcard" onclick="flipDemoCard()" class="flashcard-inner w-full h-64 cursor-pointer select-none">
+                                <!-- Front Side -->
+                                <div class="flashcard-front absolute inset-0 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-lg">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-1 rounded-md bg-white/10 text-sky-300 text-xs font-semibold">PERTANYAAN</span>
+                                        <span class="text-xs text-slate-400 flex items-center gap-1">
+                                            <i class="bi bi-arrow-repeat"></i> Klik untuk balik
+                                        </span>
+                                    </div>
+                                    <p id="demoQuestionText" class="font-heading font-bold text-xl sm:text-2xl text-center leading-snug my-auto">
+                                        Bagian otak manakah yang berperan utama dalam pembentukan memori jangka panjang dan pembelajaran?
+                                    </p>
+                                    <div class="text-center text-xs text-slate-400">
+                                        Kategori: Neurosains & Anatomi Manusia
+                                    </div>
+                                </div>
+
+                                <!-- Back Side -->
+                                <div class="flashcard-back absolute inset-0 bg-gradient-to-br from-sky-600 to-cyan-600 text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-lg">
+                                    <div class="flex items-center justify-between">
+                                        <span class="px-2.5 py-1 rounded-md bg-white/20 text-white text-xs font-semibold">JAWABAN</span>
+                                        <span class="text-xs text-sky-100 flex items-center gap-1">
+                                            <i class="bi bi-check-circle-fill"></i> Terungkap
+                                        </span>
+                                    </div>
+                                    <div class="text-center my-auto">
+                                        <h4 id="demoAnswerTitle" class="font-heading font-extrabold text-2xl sm:text-3xl mb-2">
+                                            Hipokampus (Hippocampus)
+                                        </h4>
+                                        <p id="demoAnswerDesc" class="text-sm text-sky-100 leading-relaxed">
+                                            Struktur berbentuk kuda laut di lobus temporal medial yang mengonsolidasikan informasi dari memori jangka pendek ke jangka panjang.
+                                        </p>
+                                    </div>
+                                    <div class="text-center text-xs text-sky-100 font-medium">
+                                        Nilai tingkat kepercayaan diri Anda di bawah ini 👇
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confidence Rating System (1 to 5) -->
+                        <div>
+                            <div class="text-center text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
+                                Seberapa yakin Anda menguasai kartu ini?
+                            </div>
+                            <div class="grid grid-cols-5 gap-2">
+                                <button type="button" onclick="rateDemoCard(1)" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-700 hover:text-white border border-rose-200 font-bold text-sm transition-all">
+                                    1<span class="block text-[10px] font-normal">Lupa</span>
+                                </button>
+                                <button type="button" onclick="rateDemoCard(2)" class="py-2.5 rounded-xl bg-orange-50 hover:bg-orange-500 text-orange-700 hover:text-white border border-orange-200 font-bold text-sm transition-all">
+                                    2<span class="block text-[10px] font-normal">Sulit</span>
+                                </button>
+                                <button type="button" onclick="rateDemoCard(3)" class="py-2.5 rounded-xl bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 font-bold text-sm transition-all">
+                                    3<span class="block text-[10px] font-normal">Cukup</span>
+                                </button>
+                                <button type="button" onclick="rateDemoCard(4)" class="py-2.5 rounded-xl bg-sky-50 hover:bg-sky-500 text-sky-700 hover:text-white border border-sky-200 font-bold text-sm transition-all">
+                                    4<span class="block text-[10px] font-normal">Paham</span>
+                                </button>
+                                <button type="button" onclick="rateDemoCard(5)" class="py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 font-bold text-sm transition-all">
+                                    5<span class="block text-[10px] font-normal">Sangat</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. COGNITIVE SCIENCE & VALUE PROPOSITION
+    ====================================================================== -->
+    <section id="cara-kerja" class="py-20 bg-white border-t border-slate-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-xs font-bold uppercase tracking-widest text-sky-600">Sains Kognitif Terbukti</span>
+                <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900 mt-2 mb-4">
+                    Benar-benar ingat apa yang Anda pelajari.
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Berbeda dengan aplikasi lain yang hanya sekadar permainan hafalan sementara, algoritme pengulangan berbasis kepercayaan diri kami menyerang kelemahan memori Anda secara presisi.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="p-8 rounded-3xl bg-slate-50 border border-slate-200/70 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-900/5 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mb-6">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-slate-900 mb-3">Ingatan Aktif (Active Recall)</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Merangsang otak untuk menarik informasi secara mandiri tanpa bantuan pilihan ganda, memperkuat jalur saraf memori hingga 3 kali lipat.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="p-8 rounded-3xl bg-slate-50 border border-slate-200/70 hover:border-orange-300 hover:shadow-xl hover:shadow-orange-900/5 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-2xl mb-6">
+                        <i class="bi bi-sliders2-vertical"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-slate-900 mb-3">Metakognisi Skala 1–5</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Anda menilai tingkat keyakinan pada setiap jawaban. Kartu dengan skor rendah (1–2) akan muncul lebih sering hingga benar-benar melekat.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="p-8 rounded-3xl bg-slate-50 border border-slate-200/70 hover:border-emerald-300 hover:shadow-xl hover:shadow-emerald-900/5 transition-all">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mb-6">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-slate-900 mb-3">Analitik & Konsistensi Harian</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Pantau persentase penguasaan kelas, jumlah kartu yang dipelajari, serta pengingat cerdas agar kebiasaan belajar tetap terjaga setiap hari.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         4. CERTIFIED FLASHCARD LIBRARY & SEARCHABLE KNOWLEDGE GENOME
+    ====================================================================== -->
+    <section id="perpustakaan" class="py-20 bg-slate-50 border-t border-slate-200/70">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Kurikulum Terkurasi Pakar</span>
+                    <h2 class="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900 mt-2">
+                        Kartu Belajar Tersertifikasi Terbaik
+                    </h2>
+                    <p class="text-slate-600 mt-2 max-w-2xl">
+                        Disusun dan diverifikasi oleh panel pendidik serta profesional untuk persiapan ujian, bahasa asing, medis, hingga sertifikasi karier.
+                    </p>
+                </div>
+
+                <!-- Interactive Filter Input -->
+                <div class="w-full md:w-80">
+                    <div class="relative">
+                        <i class="bi bi-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input 
+                            type="text" 
+                            id="deckSearchInput" 
+                            onkeyup="filterDecks()" 
+                            placeholder="Cari mata pelajaran atau ujian..." 
+                            class="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-300 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 shadow-sm"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certified Deck Cards Grid -->
+            <div id="certifiedDecksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+                
+                <!-- Card 1 -->
+                <div class="deck-item bg-white rounded-2xl p-6 border border-slate-200 hover:border-sky-400 hover:shadow-lg transition-all flex flex-col justify-between" data-title="Bahasa Inggris & TOEFL IELTS">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl">
+                                <i class="bi bi-translate"></i>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                                <i class="bi bi-patch-check-fill"></i> Tersertifikasi
+                            </span>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900 mb-1">Bahasa Inggris & TOEFL</h3>
+                        <p class="text-xs text-slate-500 mb-4">Kosakata akademik, frasa idiomatik, dan tata bahasa intensif.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">14.336 kartu • 637rb pelajar</span>
+                        <button type="button" onclick="openDeckPreview('Bahasa Inggris & TOEFL', '14.336')" class="text-sky-600 hover:text-sky-700 text-xs font-bold flex items-center gap-1">
+                            Pelajari <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="deck-item bg-white rounded-2xl p-6 border border-slate-200 hover:border-sky-400 hover:shadow-lg transition-all flex flex-col justify-between" data-title="Anatomi Manusia & Kedokteran">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+                                <i class="bi bi-heart-pulse-fill"></i>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                                <i class="bi bi-patch-check-fill"></i> Tersertifikasi
+                            </span>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900 mb-1">Anatomi Manusia</h3>
+                        <p class="text-xs text-slate-500 mb-4">Sistem saraf, kardiovaskular, muskuloskeletal, dan terminologi medis.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">3.031 kartu • 160rb pelajar</span>
+                        <button type="button" onclick="openDeckPreview('Anatomi Manusia', '3.031')" class="text-sky-600 hover:text-sky-700 text-xs font-bold flex items-center gap-1">
+                            Pelajari <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="deck-item bg-white rounded-2xl p-6 border border-slate-200 hover:border-sky-400 hover:shadow-lg transition-all flex flex-col justify-between" data-title="Persiapan UTBK SNBT & TPA">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                                <i class="bi bi-mortarboard-fill"></i>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                                <i class="bi bi-patch-check-fill"></i> Tersertifikasi
+                            </span>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900 mb-1">UTBK-SNBT & CPNS</h3>
+                        <p class="text-xs text-slate-500 mb-4">Penalaran umum, literasi kuantitatif, dan wawasan kebangsaan.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">4.850 kartu • 412rb pelajar</span>
+                        <button type="button" onclick="openDeckPreview('UTBK-SNBT & CPNS', '4.850')" class="text-sky-600 hover:text-sky-700 text-xs font-bold flex items-center gap-1">
+                            Pelajari <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="deck-item bg-white rounded-2xl p-6 border border-slate-200 hover:border-sky-400 hover:shadow-lg transition-all flex flex-col justify-between" data-title="Geografi Dunia & Pengetahuan Umum">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl">
+                                <i class="bi bi-globe-asia-australia"></i>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                                <i class="bi bi-patch-check-fill"></i> Tersertifikasi
+                            </span>
+                        </div>
+                        <h3 class="font-heading font-bold text-lg text-slate-900 mb-1">Geografi Dunia</h3>
+                        <p class="text-xs text-slate-500 mb-4">Ibu kota negara, bentang alam, geopolitik, dan bendera internasional.</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-semibold text-slate-600">1.069 kartu • 285rb pelajar</span>
+                        <button type="button" onclick="openDeckPreview('Geografi Dunia', '1.069')" class="text-sky-600 hover:text-sky-700 text-xs font-bold flex items-center gap-1">
+                            Pelajari <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Knowledge Genome Subject Pills -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80">
+                <h3 class="font-heading font-bold text-lg text-slate-900 mb-4">
+                    Jelajahi Perpustakaan Lengkap (Knowledge Genome)
+                </h3>
+                <div class="flex flex-wrap gap-2.5">
+                    <button type="button" onclick="selectCategoryFilter('Ujian Masuk Perguruan Tinggi')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Ujian Masuk Perguruan Tinggi</button>
+                    <button type="button" onclick="selectCategoryFilter('Sertifikasi Profesional')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Sertifikasi Profesional</button>
+                    <button type="button" onclick="selectCategoryFilter('Bahasa Asing')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Bahasa Asing</button>
+                    <button type="button" onclick="selectCategoryFilter('Sains & Biologi')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Sains & Biologi</button>
+                    <button type="button" onclick="selectCategoryFilter('Matematika & Statistika')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Matematika & Statistika</button>
+                    <button type="button" onclick="selectCategoryFilter('Medis & Keperawatan')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Medis & Keperawatan</button>
+                    <button type="button" onclick="selectCategoryFilter('Hukum & Tata Negara')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Hukum & Tata Negara</button>
+                    <button type="button" onclick="selectCategoryFilter('Bisnis & Keuangan')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Bisnis & Keuangan</button>
+                    <button type="button" onclick="selectCategoryFilter('Teknologi & Rekayasa')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Teknologi & Rekayasa</button>
+                    <button type="button" onclick="selectCategoryFilter('Seni & Humaniora')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-sky-600 text-slate-700 hover:text-white text-xs font-semibold transition-colors">Seni & Humaniora</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         5. INTERACTIVE AI FLASHCARD GENERATOR STUDIO
+    ====================================================================== -->
+    <section id="generator-ai" class="py-20 bg-slate-900 text-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Left Column: Explanation & Source Formats -->
+                <div class="lg:col-span-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-bold uppercase tracking-wider mb-5">
+                        <i class="bi bi-cpu-fill"></i> Studio AI Generatif
+                    </div>
+                    <h2 class="font-heading font-extrabold text-3xl sm:text-4xl leading-tight mb-5">
+                        Buat ratusan kartu belajar dalam hitungan detik.
+                    </h2>
+                    <p class="text-slate-300 text-base leading-relaxed mb-8">
+                        Tempel catatan kuliah, ringkasan materi, atau topik pembelajaran Anda. Mesin AI kami secara otomatis menyusun pasangan pertanyaan dan jawaban berkualitas tinggi siap pakai.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-sky-400 shrink-0">
+                                <i class="bi bi-file-earmark-richtext"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-base text-white">Konversi Materi Instan</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Mendukung ringkasan teks, daftar kosakata, catatan rapat, hingga silabus perkuliahan.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-orange-400 shrink-0">
+                                <i class="bi bi-pencil-square"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-heading font-bold text-base text-white">Kustomisasi Penuh</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Sunting, tambahkan catatan kaki, dan kelompokkan kartu ke dalam dek belajar pribadi.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Working AI Flashcard Builder Sandbox -->
+                <div class="lg:col-span-7">
+                    <div class="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                        <form id="aiGeneratorForm" onsubmit="generateAIFlashcards(event)" class="space-y-5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="aiTopicInput" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                                        Judul Dek / Mata Pelajaran
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="aiTopicInput" 
+                                        required
+                                        value="Dasar Arsitektur Komputer & Cloud"
+                                        placeholder="Contoh: Biologi Seluler Bab 2" 
+                                        class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                                    >
+                                </div>
+                                <div>
+                                    <label for="aiCardCount" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                                        Jumlah Kartu Dihasilkan
+                                    </label>
+                                    <select id="aiCardCount" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white focus:outline-none focus:border-sky-400">
+                                        <option value="3">3 Kartu Ringkas</option>
+                                        <option value="4" selected>4 Kartu Standar</option>
+                                        <option value="5">5 Kartu Mendalam</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="aiSourceText" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">
+                                    Materi Sumber atau Kata Kunci
+                                </label>
+                                <textarea 
+                                    id="aiSourceText" 
+                                    rows="3" 
+                                    required
+                                    placeholder="Masukkan catatan materi Anda di sini..."
+                                    class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                                >CPU adalah unit pemrosesan utama. RAM menyimpan data sementara saat aplikasi berjalan. Latency adalah waktu tunda pengiriman paket data dalam jaringan.</textarea>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <button type="submit" id="generateAiBtn" class="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 hover:from-sky-600 hover:to-cyan-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 flex items-center gap-2 transition-all">
+                                    <i class="bi bi-stars"></i>
+                                    Hasilkan Kartu Belajar AI
+                                </button>
+                                <button type="button" onclick="clearGeneratedCards()" class="px-4 py-3 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors">
+                                    Atur Ulang Pratinjau
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Generated Output List -->
+                        <div class="mt-7 pt-6 border-t border-slate-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold uppercase tracking-wider text-sky-400">
+                                    Hasil Kartu Terbentuk (<span id="generatedCountBadge">3</span> Kartu)
+                                </span>
+                                <span class="text-[11px] text-slate-400">Siap dipelajari langsung di peramban</span>
+                            </div>
+                            
+                            <div id="generatedCardsContainer" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                                <!-- Initial Sample Cards -->
+                                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                    <div class="text-xs font-bold text-sky-400 mb-1">T: Apa fungsi utama dari CPU dalam sistem komputer?</div>
+                                    <div class="text-xs text-slate-300">J: Unit pemrosesan utama yang mengeksekusi instruksi program dan melakukan operasi aritmatika serta logika.</div>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                    <div class="text-xs font-bold text-sky-400 mb-1">T: Mengapa RAM bersifat volatil (sementara)?</div>
+                                    <div class="text-xs text-slate-300">J: Karena data di dalam RAM hanya tersimpan selama perangkat mendapat aliran daya listrik untuk akses cepat aplikasi aktif.</div>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80">
+                                    <div class="text-xs font-bold text-sky-400 mb-1">T: Apa yang dimaksud dengan Latency dalam jaringan?</div>
+                                    <div class="text-xs text-slate-300">J: Waktu tunda yang dibutuhkan paket data untuk berpindah dari titik sumber menuju tujuan di dalam jaringan.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         6. EDUCATORS, ENTERPRISE & TESTIMONIALS
+    ====================================================================== -->
+    <section id="ulasan" class="py-20 bg-white border-t border-slate-100">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Collaboration & Enterprise Banner -->
+            <div class="rounded-3xl bg-gradient-to-r from-sky-600 to-indigo-700 p-8 sm:p-12 text-white mb-20 shadow-xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-8">
+                        <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider">
+                            Untuk Sekolah, Kampus & Perusahaan
+                        </span>
+                        <h2 class="font-heading font-extrabold text-2xl sm:text-4xl mt-3 mb-4">
+                            Transformasi retensi pengetahuan tim dan siswa Anda.
+                        </h2>
+                        <p class="text-sky-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+                            Berikan akses terkelola kepada siswa atau karyawan, pantau laporan penguasaan materi secara real-time, dan lindungi materi hak milik institusi Anda dengan enkripsi tingkat lanjut.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthMode('register')" class="w-full py-3.5 px-6 rounded-xl bg-white text-sky-700 hover:bg-sky-50 font-bold text-sm text-center shadow-md transition-colors">
+                            Solusi Pendidik & Dosen
+                        </button>
+                        <button type="button" data-bs-toggle="modal" data-bs-target="#authModal" onclick="setAuthMode('register')" class="w-full py-3.5 px-6 rounded-xl bg-sky-800/60 hover:bg-sky-800 text-white border border-sky-400/30 font-bold text-sm text-center transition-colors">
+                            Pelatihan Karyawan Korporat
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews Header -->
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <div class="inline-flex items-center gap-1 text-amber-400 text-lg mb-2">
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <h2 class="font-heading font-extrabold text-3xl text-slate-900">
+                    Dipercaya oleh Jutaan Pelajar Serius
+                </h2>
+                <p class="text-slate-600 text-sm mt-2">
+                    Penilaian Sangat Baik berdasarkan ribuan ulasan terverifikasi dari pelajar, mahasiswa kedokteran, dan profesional.
+                </p>
+            </div>
+
+            <!-- 3-Column Testimonial Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-emerald-600 text-xs font-bold flex items-center gap-1">
+                            <i class="bi bi-check-circle-fill"></i> Pembelajar Terverifikasi
+                        </span>
+                        <span class="text-xs text-slate-400">2 hari lalu</span>
+                    </div>
+                    <h4 class="font-heading font-bold text-base text-slate-900 mb-2">Lulus Ujian Sertifikasi Sekali Coba</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        "Sistem penilaian keyakinan 1 sampai 5 membuat saya fokus pada materi yang belum saya kuasai. Jauh lebih efektif daripada sekadar membaca ulang catatan."
+                    </p>
+                    <div class="text-xs font-bold text-slate-800">— Nadia Pratama, Mahasiswa Profesi</div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-emerald-600 text-xs font-bold flex items-center gap-1">
+                            <i class="bi bi-check-circle-fill"></i> Pembelajar Terverifikasi
+                        </span>
+                        <span class="text-xs text-slate-400">5 hari lalu</span>
+                    </div>
+                    <h4 class="font-heading font-bold text-base text-slate-900 mb-2">Generator AI Sangat Menghemat Waktu</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        "Saya mengubah rangkuman kuliah puluhan halaman menjadi dek kartu belajar terstruktur dalam hitungan menit. Fitur kolaborasi kelasnya juga luar biasa."
+                    </p>
+                    <div class="text-xs font-bold text-slate-800">— Dimas Saputra, Analis Data</div>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-emerald-600 text-xs font-bold flex items-center gap-1">
+                            <i class="bi bi-check-circle-fill"></i> Pembelajar Terverifikasi
+                        </span>
+                        <span class="text-xs text-slate-400">1 minggu lalu</span>
+                    </div>
+                    <h4 class="font-heading font-bold text-base text-slate-900 mb-2">Terbaik untuk Penguasaan Bahasa Asing</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        "Setelah bertahun-tahun stagnan di aplikasi berbasis gim, Brainscape membantu saya menghafal ribuan kosakata bisnis dan tata bahasa secara permanen."
+                    </p>
+                    <div class="text-xs font-bold text-slate-800">— Clara Wijaya, Konsultan Bahasa</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         7. FREQUENTLY ASKED QUESTIONS (Bootstrap Accordion)
+    ====================================================================== -->
+    <section id="faq" class="py-20 bg-slate-50 border-t border-slate-200/70">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+            <div class="text-center mb-12">
+                <span class="text-xs font-bold uppercase tracking-widest text-sky-600">Pusat Bantuan</span>
+                <h2 class="font-heading font-extrabold text-3xl text-slate-900 mt-2">
+                    Pertanyaan yang Sering Diajukan
+                </h2>
+            </div>
+
+            <div class="accordion space-y-3" id="brainscapeFaqAccordion">
+                <!-- FAQ 1 -->
+                <div class="accordion-item border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button font-heading font-bold text-slate-900 py-4 px-5" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse1" aria-expanded="true" aria-controls="faqCollapse1">
+                            Apakah kartu belajar digital benar-benar efektif?
+                        </button>
+                    </h3>
+                    <div id="faqCollapse1" class="accordion-collapse collapse show" data-bs-parent="#brainscapeFaqAccordion">
+                        <div class="accordion-body text-sm text-slate-600 leading-relaxed px-5 pb-5">
+                            Ya. Kartu belajar digital jauh lebih efektif dibandingkan kartu kertas karena mengotomatiskan jadwal pengulangan berjarak (spaced repetition), melacak tingkat kepercayaan diri Anda pada tiap konsep, serta dapat diakses kapan saja di seluruh perangkat Anda.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="accordion-item border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed font-heading font-bold text-slate-900 py-4 px-5" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse2" aria-expanded="false" aria-controls="faqCollapse2">
+                            Apa perbedaan utama Brainscape dibandingkan aplikasi belajar lainnya?
+                        </button>
+                    </h3>
+                    <div id="faqCollapse2" class="accordion-collapse collapse" data-bs-parent="#brainscapeFaqAccordion">
+                        <div class="accordion-body text-sm text-slate-600 leading-relaxed px-5 pb-5">
+                            Brainscape dirancang untuk pembelajar serius yang mengejar retensi jangka panjang. Alih-alih mengandalkan gim tebak-tebakan dangkal atau pengaturan rumit, kami memadukan kurasi pakar bersertifikat, AI pembuat kartu instan, serta algoritme metakognisi skala 1–5 yang terbukti secara ilmiah.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="accordion-item border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed font-heading font-bold text-slate-900 py-4 px-5" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse3" aria-expanded="false" aria-controls="faqCollapse3">
+                            Apakah layanan Brainscape dapat digunakan secara gratis?
+                        </button>
+                    </h3>
+                    <div id="faqCollapse3" class="accordion-collapse collapse" data-bs-parent="#brainscapeFaqAccordion">
+                        <div class="accordion-body text-sm text-slate-600 leading-relaxed px-5 pb-5">
+                            Tentu saja! Anda dapat membuat kartu belajar tanpa batas, membagikannya kepada teman sekelas, dan belajar menggunakan metode pengulangan berjarak secara gratis. Paket Pro tersedia bagi pengguna yang membutuhkan akses penuh ke seluruh dek tersertifikasi dan kuota AI tanpa batas.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="accordion-item border border-slate-200 rounded-2xl overflow-hidden bg-white">
+                    <h3 class="accordion-header">
+                        <button class="accordion-button collapsed font-heading font-bold text-slate-900 py-4 px-5" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse4" aria-expanded="false" aria-controls="faqCollapse4">
+                            Bagaimana keamanan data pribadi dan materi belajar saya dijaga?
+                        </button>
+                    </h3>
+                    <div id="faqCollapse4" class="accordion-collapse collapse" data-bs-parent="#brainscapeFaqAccordion">
+                        <div class="accordion-body text-sm text-slate-600 leading-relaxed px-5 pb-5">
+                            Seluruh komunikasi data dilindungi dengan enkripsi SSL/HTTPS standar industri. Kami tidak pernah menjual data pribadi Anda kepada pihak ketiga maupun menampilkan iklan bertarget di dalam ruang belajar Anda.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         8. ENTERPRISE FOOTER (Includes mandatory "WasobiTech Studio AI")
+    ====================================================================== -->
+    <footer class="bg-slate-950 text-slate-300 pt-16 pb-10 border-t border-slate-800">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-slate-800/80">
+                
+                <!-- Brand & Studio Attribution -->
+                <div class="lg:col-span-4 space-y-4">
+                    <a href="#beranda" class="flex items-center gap-3">
+                        <img 
+                            src="https://i.pinimg.com/736x/34/d8/b0/34d8b0f8cbd03d6b344e539c42246bc9.jpg" 
+                            alt="Logo Brainscape Indonesia" 
+                            class="w-10 h-10 rounded-xl object-cover border border-slate-700"
+                        >
+                        <span class="font-heading font-extrabold text-xl text-white">
+                            Brainscape<span class="text-sky-400">.id</span>
+                        </span>
+                    </a>
+                    <p class="text-xs text-slate-400 leading-relaxed max-w-sm">
+                        Platform pembelajaran adaptif berbasis sains kognitif dan kecerdasan buatan untuk membantu Anda menguasai ilmu pengetahuan lebih cepat.
+                    </p>
+                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800">
+                        <i class="bi bi-code-slash text-sky-400"></i>
+                        <span class="text-xs font-semibold text-slate-200">
+                            Dikembangkan oleh <strong class="text-white font-bold">WasobiTech Studio AI</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Navigation Column 1 -->
+                <div class="lg:col-span-2">
+                    <h4 class="font-heading font-bold text-sm text-white uppercase tracking-wider mb-4">Tautan Utama</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#cara-kerja" class="text-slate-400 hover:text-sky-400 transition-colors">Metode Belajar</a></li>
+                        <li><a href="#perpustakaan" class="text-slate-400 hover:text-sky-400 transition-colors">Katalog Kartu</a></li>
+                        <li><a href="#generator-ai" class="text-slate-400 hover:text-sky-400 transition-colors">Generator Kartu AI</a></li>
+                        <li><a href="#ulasan" class="text-slate-400 hover:text-sky-400 transition-colors">Ulasan Pengguna</a></li>
+                        <li><a href="#faq" class="text-slate-400 hover:text-sky-400 transition-colors">Pusat Bantuan</a></li>
+                    </ul>
+                </div>
+
+                <!-- Navigation Column 2 -->
+                <div class="lg:col-span-3">
+                    <h4 class="font-heading font-bold text-sm text-white uppercase tracking-wider mb-4">Kategori Populer</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#perpustakaan" onclick="selectCategoryFilter('Medis & Keperawatan')" class="text-slate-400 hover:text-sky-400 transition-colors">Medis & Keperawatan</a></li>
+                        <li><a href="#perpustakaan" onclick="selectCategoryFilter('Bahasa Asing')" class="text-slate-400 hover:text-sky-400 transition-colors">Bahasa Asing & TOEFL</a></li>
+                        <li><a href="#perpustakaan" onclick="selectCategoryFilter('Hukum & Tata Negara')" class="text-slate-400 hover:text-sky-400 transition-colors">Pendidikan Hukum</a></li>
+                        <li><a href="#perpustakaan" onclick="selectCategoryFilter('Ujian Masuk Perguruan Tinggi')" class="text-slate-400 hover:text-sky-400 transition-colors">Persiapan UTBK & CPNS</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact & Newsletter -->
+                <div class="lg:col-span-3">
+                    <h4 class="font-heading font-bold text-sm text-white uppercase tracking-wider mb-4">Hubungi Kami</h4>
+                    <ul class="space-y-2.5 text-xs text-slate-400 mb-4">
+                        <li class="flex items-center gap-2">
+                            <i class="bi bi-geo-alt text-sky-400"></i>
+                            Jakarta Selatan, Indonesia
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="bi bi-envelope text-sky-400"></i>
+                            halo@wasobitech.ai
+                        </li>
+                    </ul>
+                    <div class="flex items-center gap-2.5">
+                        <a href="#beranda" aria-label="LinkedIn" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-sky-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                        <a href="#beranda" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-sky-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                        <a href="#beranda" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-sky-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Copyright Bar -->
+            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>
+                    &copy; 2026 <span class="text-slate-300 font-semibold">WasobiTech Studio AI</span>. Seluruh hak cipta dilindungi undang-undang.
+                </p>
+                <div class="flex items-center gap-6">
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#privacyModal" class="hover:text-slate-300 transition-colors">
+                        Kebijakan Privasi
+                    </button>
+                    <button type="button" data-bs-toggle="modal" data-bs-target="#privacyModal" class="hover:text-slate-300 transition-colors">
+                        Syarat & Ketentuan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         9. INTERACTIVE MODALS (Auth, Deck Preview, Privacy)
+    ====================================================================== -->
+    
+    <!-- Auth Modal (Login / Register) -->
+    <div class="modal fade" id="authModal" tabindex="-1" aria-labelledby="authModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl overflow-hidden">
+                <div class="modal-header border-b border-slate-100 px-6 py-4">
+                    <div class="flex items-center gap-2.5">
+                        <img src="https://i.pinimg.com/736x/34/d8/b0/34d8b0f8cbd03d6b344e539c42246bc9.jpg" alt="Logo" class="w-8 h-8 rounded-lg object-cover">
+                        <h5 class="modal-title font-heading font-bold text-slate-900" id="authModalLabel">Masuk ke Akun Anda</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-6">
+                    <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                        <div id="registerNameField" class="hidden">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+                            <input type="text" id="authFullName" placeholder="Masukkan nama lengkap" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email</label>
+                            <input type="email" required placeholder="nama@email.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+                            <input type="password" required placeholder="Minimal 8 karakter" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+                        </div>
+                        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition-colors">
+                            Masuk Sekarang
+                        </button>
+                    </form>
+                    <div id="authFeedback" class="hidden mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium text-center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Deck Preview Modal -->
+    <div class="modal fade" id="deckPreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-b border-slate-100 px-6 py-4">
+                    <h5 class="modal-title font-heading font-bold text-slate-900" id="previewDeckTitle">Pratinjau Dek</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-6 space-y-4">
+                    <div class="p-4 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-between">
+                        <div>
+                            <div class="text-xs text-sky-700 font-semibold">Total Kartu Tersertifikasi</div>
+                            <div class="font-heading font-extrabold text-2xl text-slate-900" id="previewDeckCount">0 Kartu</div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Siap Dipelajari</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Dek ini telah melalui proses kurasi akademik dan dilengkapi jadwal pengulangan otomatis berbasis tingkat penguasaan Anda.
+                    </p>
+                    <button type="button" data-bs-dismiss="modal" onclick="document.getElementById('beranda').scrollIntoView({behavior: 'smooth'})" class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm transition-colors">
+                        Mulai Sesi Belajar di Simulator
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy & Terms Modal -->
+    <div class="modal fade" id="privacyModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3xl border-0 shadow-2xl">
+                <div class="modal-header border-b border-slate-100 px-6 py-4">
+                    <h5 class="modal-title font-heading font-bold text-slate-900">Kebijakan Privasi & Ketentuan Layanan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-6 text-xs text-slate-600 space-y-3 leading-relaxed">
+                    <p>
+                        <strong>WasobiTech Studio AI</strong> berkomitmen penuh menjaga kerahasiaan data pembelajaran Anda. Seluruh dek kartu pribadi terenkripsi secara aman dan tidak dibagikan kepada pengiklan pihak ketiga.
+                    </p>
+                    <p>
+                        Pengguna memiliki kendali penuh untuk mengatur hak akses kelas (publik, tautan berbagi, atau privat khusus undangan email).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         10. JAVASCRIPT INTERACTIVITY ENGINE
+    ====================================================================== -->
+    <!-- Bootstrap Bundle JS (includes Popper) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+    <script>
+        // 1. Mobile Hamburger Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenuDrawer = document.getElementById('mobileMenuDrawer');
+        const mobileMenuIcon = document.getElementById('mobileMenuIcon');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenuDrawer.classList.contains('hidden');
+            if (isHidden) {
+                mobileMenuDrawer.classList.remove('hidden');
+                mobileMenuIcon.classList.replace('bi-list', 'bi-x-lg');
+                mobileMenuBtn.setAttribute('aria-expanded', 'true');
+            } else {
+                mobileMenuDrawer.classList.add('hidden');
+                mobileMenuIcon.classList.replace('bi-x-lg', 'bi-list');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Close mobile drawer when clicking a navigation link
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenuDrawer.classList.add('hidden');
+                mobileMenuIcon.classList.replace('bi-x-lg', 'bi-list');
+                mobileMenuBtn.setAttribute('aria-expanded', 'false');
+            });
+        });
+
+        // 2. Interactive 3D Flashcard Simulator Data & Logic
+        const demoDeck = [
+            {
+                question: "Bagian otak manakah yang berperan utama dalam pembentukan memori jangka panjang dan pembelajaran?",
+                answerTitle: "Hipokampus (Hippocampus)",
+                answerDesc: "Struktur berbentuk kuda laut di lobus temporal medial yang mengonsolidasikan informasi dari memori jangka pendek ke jangka panjang."
+            },
+            {
+                question: "Apa prinsip utama di balik teknik Spaced Repetition (Pengulangan Berjarak)?",
+                answerTitle: "Melawan Kurva Lupa Ebbinghaus",
+                answerDesc: "Meninjau kembali materi tepat sebelum otak hampir melupakannya sehingga jejak memori semakin permanen."
+            },
+            {
+                question: "Mengapa Active Recall lebih efektif daripada sekadar menandai (stabilo) buku catatan?",
+                answerTitle: "Penguatan Jalur Sinaptik Aktif",
+                answerDesc: "Memaksa otak memanggil informasi secara mandiri melatih proses pengambilan memori yang dibutuhkan saat ujian."
+            }
+        ];
+
+        let currentDemoIndex = 0;
+        let masteryScore = 20;
+
+        function flipDemoCard() {
+            const card = document.getElementById('demoFlashcard');
+            card.classList.toggle('is-flipped');
+        }
+
+        function rateDemoCard(rating) {
+            // Update mastery bar proportionally
+            const delta = (rating - 2) * 8;
+            masteryScore = Math.min(100, Math.max(10, masteryScore + delta));
+            
+            document.getElementById('demoMasteryText').textContent = masteryScore + '%';
+            document.getElementById('demoMasteryBar').style.width = masteryScore + '%';
+
+            // Move to next card smoothly
+            const card = document.getElementById('demoFlashcard');
+            card.classList.remove('is-flipped');
+
+            setTimeout(() => {
+                currentDemoIndex = (currentDemoIndex + 1) % demoDeck.length;
+                const nextCard = demoDeck[currentDemoIndex];
+                
+                document.getElementById('demoCardCounter').textContent = `Kartu ${currentDemoIndex + 1} dari ${demoDeck.length}`;
+                document.getElementById('demoQuestionText').textContent = nextCard.question;
+                document.getElementById('demoAnswerTitle').textContent = nextCard.answerTitle;
+                document.getElementById('demoAnswerDesc').textContent = nextCard.answerDesc;
+            }, 220);
+        }
+
+        // 3. Certified Library Search & Filter
+        function filterDecks() {
+            const query = document.getElementById('deckSearchInput').value.toLowerCase();
+            const items = document.querySelectorAll('.deck-item');
+
+            items.forEach(item => {
+                const title = item.getAttribute('data-title').toLowerCase();
+                if (title.includes(query)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        }
+
+        function selectCategoryFilter(categoryName) {
+            const searchInput = document.getElementById('deckSearchInput');
+            searchInput.value = '';
+            filterDecks();
+            openDeckPreview(categoryName, '2.450+');
+        }
+
+        function openDeckPreview(title, count) {
+            document.getElementById('previewDeckTitle').textContent = title;
+            document.getElementById('previewDeckCount').textContent = count + ' Kartu';
+            const previewModal = new bootstrap.Modal(document.getElementById('deckPreviewModal'));
+            previewModal.show();
+        }
+
+        // 4. Interactive AI Flashcard Generator Studio
+        function generateAIFlashcards(event) {
+            event.preventDefault();
+            const topic = document.getElementById('aiTopicInput').value.trim();
+            const sourceText = document.getElementById('aiSourceText').value.trim();
+            const count = parseInt(document.getElementById('aiCardCount').value, 10);
+            const container = document.getElementById('generatedCardsContainer');
+            const badge = document.getElementById('generatedCountBadge');
+
+            // Split sentences from user source text to construct realistic flashcards
+            const sentences = sourceText
+                .split(/[.!?]+/)
+                .map(s => s.trim())
+                .filter(s => s.length > 8);
+
+            container.innerHTML = '';
+
+            for (let i = 0; i < count; i++) {
+                const fact = sentences[i % sentences.length] || `Konsep inti ke-${i + 1} dalam materi ${topic}`;
+                const words = fact.split(' ');
+                const subjectTerm = words.slice(0, Math.min(3, words.length)).join(' ');
+
+                const cardEl = document.createElement('div');
+                cardEl.className = 'p-4 rounded-2xl bg-slate-900/90 border border-sky-500/40 transition-all';
+                cardEl.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-bold text-sky-400">T: Jelaskan konsep "${subjectTerm}" pada topik ${topic}?</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">Kartu #${i + 1}</span>
+                    </div>
+                    <div class="text-xs text-slate-300">J: ${fact}.</div>
+                `;
+                container.appendChild(cardEl);
+            }
+
+            badge.textContent = count;
+        }
+
+        function clearGeneratedCards() {
+            document.getElementById('aiTopicInput').value = '';
+            document.getElementById('aiSourceText').value = '';
+            document.getElementById('generatedCardsContainer').innerHTML = `
+                <div class="p-6 rounded-2xl bg-slate-900/50 border border-dashed border-slate-700 text-center text-xs text-slate-400">
+                    Masukkan judul topik dan materi sumber di atas, lalu klik <strong>Hasilkan Kartu Belajar AI</strong>.
+                </div>
+            `;
+            document.getElementById('generatedCountBadge').textContent = '0';
+        }
+
+        // 5. Auth Modal Mode Switcher & Handler
+        function setAuthMode(mode) {
+            const title = document.getElementById('authModalLabel');
+            const nameField = document.getElementById('registerNameField');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const feedback = document.getElementById('authFeedback');
+            
+            feedback.classList.add('hidden');
+
+            if (mode === 'register') {
+                title.textContent = 'Buat Akun Gratis';
+                nameField.classList.remove('hidden');
+                submitBtn.textContent = 'Daftar Sekarang';
+            } else {
+                title.textContent = 'Masuk ke Akun Anda';
+                nameField.classList.add('hidden');
+                submitBtn.textContent = 'Masuk Sekarang';
+            }
+        }
+
+        function handleAuthSubmit(event) {
+            event.preventDefault();
+            const feedback = document.getElementById('authFeedback');
+            feedback.textContent = 'Autentikasi berhasil! Mengarahkan ke ruang belajar pribadi Anda...';
+            feedback.classList.remove('hidden');
+
+            setTimeout(() => {
+                const modalEl = document.getElementById('authModal');
+                const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                if (modalInstance) modalInstance.hide();
+                feedback.classList.add('hidden');
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
